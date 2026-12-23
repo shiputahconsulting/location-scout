@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mail center location scout</title>
+<meta name="description" content="Check a location for a private mail center: area demand, competition, site, rent and operator readiness.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071c2a);--ink:light-dark(#06283d,#e6f7ff);--soft:light-dark(#4a6577,#a3c3d4);--line:light-dark(#cfe3ee,#1f4358);--tint:light-dark(#e9f7ff,#0d2c40);--hero:light-dark(#38b6ff,#0a4f7a);--wave1:light-dark(#93d3ee,#0d6596);--wave2:light-dark(#c2e8f7,#0b3e5c);--btn:light-dark(#06283d,#e0ffff);--btnink:light-dark(#fff,#06283d);--hot:light-dark(#c23b00,#ff9a66);--bar:light-dark(#0079c2,#38b6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,Calibri,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;font-style:italic;line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:17px;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}small,.small{font-size:14px}a{color:inherit}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}section{padding:44px 0}
+button,input{font:inherit;min-height:46px;border-radius:10px}
+input{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+button{border:2px solid var(--btn);background:var(--btn);color:var(--btnink);padding:8px 18px;font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:currentColor}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:600;color:var(--soft)}td{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--hero);padding-top:26px}header h1{font-size:clamp(32px,5.4vw,52px);margin:14px 0 10px;max-width:16ch}
+.brand{font-weight:600}#find{display:flex;gap:10px;margin:22px 0 8px;max-width:680px}#go,.f b{flex:none;white-space:nowrap}#find input{border-color:var(--ink);min-height:54px}
+#msg{min-height:24px;font-weight:500}#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#picks button{padding:6px 12px;font-size:14px}
+.wave{display:block;width:100%;height:clamp(50px,9vw,110px);margin-top:14px}
+@media(max-width:520px){#find{flex-direction:column}}
+</style>
+<header><div class="wrap">
+<div class="brand">Mailbox Money Machine</div>
+<h1>Is this a good spot for a mail center?</h1>
+<p>Enter a full address with its ZIP for the best answer. A ZIP code or a city and state also works.</p>
+<form id="find"><input id="q" aria-label="ZIP code, address or city" placeholder="84121, or 123 Main St, Draper, UT 84020" autocomplete="off"><button id="go">Check it</button></form>
+<div id="msg" role="status">Loading census data for every US ZIP…</div><div id="picks"></div>
+</div><svg class="wave" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--wave1)" d="M0 60C200 10 380 100 620 55S1010 5 1200 50V110H0Z"/><path fill="var(--wave2)" d="M0 82C240 40 420 112 700 78S1040 40 1200 76V110H0Z"/><path fill="var(--bg)" d="M0 100C300 72 520 116 800 98S1080 80 1200 98V111H0Z"/></svg></header>
+
+<style>
+#result{padding-top:10px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:26px 0 0;border-top:3px solid var(--ink)}
+.steps a{text-decoration:none;padding:14px 18px 14px 0}.steps b{display:block;font-size:44px;font-style:italic;font-weight:700;line-height:1.1}.steps b.no{font-size:24px;line-height:2}
+.steps strong{font-weight:600}.verdict{font-size:clamp(30px,4.6vw,46px);font-weight:700;font-style:italic;line-height:1.1;margin:12px 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.f{padding:12px 0;border-bottom:1px solid var(--line)}.f>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.track{height:12px;border-radius:6px;background:var(--tint);margin:7px 0 5px;overflow:hidden}.track i{display:block;height:100%;background:var(--bar);border-radius:6px}.none{border:2px dashed var(--line);background:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;margin-top:20px}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-content:start}.facts b{display:block;font-size:22px;line-height:1.25}
+label{font-weight:600}.fld label{display:block;margin-bottom:6px}.lead{margin-top:10px}.live{background:var(--tint)}.live .track{background:var(--bg)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:26px}.steps b{font-size:32px}.steps b.no{font-size:17px;line-height:2}.steps a{padding-right:10px;font-size:14px}}
+</style>
+<section id="result"><div class="wrap" id="res" hidden>
+<h2 id="place"></h2><div class="verdict" id="verdict"></div><p id="why"></p>
+<div class="steps" id="steps"></div>
+<div class="acts"><button id="save">Add to shortlist</button></div></div></section>
+
+<div id="app" hidden>
+<section class="live" id="area"><div class="wrap"><h2>1. Is there enough demand?</h2><p class="lead">A gate, not a ranking. Past a certain point, more people did not mean better stores.</p><div class="two"><div id="fa"></div><div class="facts" id="facts"></div></div></div></section>
+
+<style>
+.store{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.store input{width:22px;min-height:22px;height:22px;flex:none;margin:2px 0;accent-color:var(--bar)}.store label{font-weight:500}#lst{margin-top:10px;font-weight:500}#found{margin-top:20px}
+</style>
+<section id="rivals"><div class="wrap"><h2>2. How strong is the competition?</h2><p class="lead">The closest rival matters most. Open the map link, count the rivals and measure to the closest one. Call any you are unsure is open.</p>
+<div class="two"><div><div class="fld"><label for="near1">Miles to the closest rival</label><input id="near1" inputmode="decimal" autocomplete="off"></div><div class="fld" style="margin-top:16px"><label for="comp">Rival stores within 5 miles</label><input id="comp" inputmode="numeric" autocomplete="off"></div>
+<p class="small soft" style="margin-top:8px">Count The UPS Store, FedEx Office, PostalAnnex, PostNet and independents. Staples and Office Depot ship too, so count one if it is close. <a id="map1" target="_blank" rel="noopener">Check on Google Maps</a></p></div><div id="fc"></div></div></div></section>
+
+<style>
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.seg{display:flex;gap:6px}.seg button{padding:6px 14px;min-width:64px;background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+@media(max-width:620px){.q{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="live" id="site"><div class="wrap"><h2>3. Is the space itself right?</h2><p class="lead">Answer after a visit. Leave blank what you don't know yet. Six answers give a score.</p><div id="qs" style="margin-top:14px"></div>
+<div class="fld" style="max-width:320px;margin-top:20px"><label for="aadt">Vehicles a day on the main road</label><input id="aadt" inputmode="numeric" autocomplete="off"><p class="small soft" style="margin-top:6px">Brokers usually have this. States publish it as AADT. <a id="map2" target="_blank" rel="noopener">Find a count</a></p></div></div></section>
+
+<style>.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;align-items:end;align-content:start}.big{font-size:clamp(44px,7vw,68px);font-weight:700;font-style:italic;line-height:1}@media(max-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<section id="money"><div class="wrap"><h2>4. Will the rent work?</h2><p class="lead" id="mnote"></p>
+<div class="two"><div class="grid3" id="mf"></div><div id="mo"></div></div></div></section>
+
+<section class="live" id="intl"><div class="wrap"><h2>International shipping demand</h2><p class="lead">For stores offering DHL Express or other international service. Kept out of the main verdict.</p>
+<div class="two"><div class="fld"><label for="fb">Foreign-born residents, %</label><input id="fb" inputmode="decimal" autocomplete="off"><p class="small soft" style="margin-top:6px">Free from the Census: <a id="map3" target="_blank" rel="noopener">open this ZIP on Census Reporter</a> and look for “Foreign-born population”.</p></div><div id="fi"></div></div></div></section>
+
+<section id="oper"><div class="wrap"><h2>5. Is the operator ready?</h2><p class="lead">The first three questions decide this. Owners who wait for customers to come to them can struggle even in a good area. Ask for proof, such as names of businesses already visited.</p><div class="two"><div id="os"></div><div id="oo"></div></div></div></section>
+
+<section class="live" id="near"><div class="wrap"><h2>Other ZIPs within 15 miles that pass</h2><p class="soft lead" style="margin-bottom:14px">Closest first. Use these to look for a gap between rivals.</p><div class="scroll"><table><thead><tr><th>ZIP</th><th>Area</th><th>Miles</th><th>Income</th><th>Businesses in 5 mi</th></tr></thead><tbody id="nb"></tbody></table></div></div></section>
+
+<section id="report"><div class="wrap"><h2>Client report</h2><p class="lead">Puts everything above into a branded PDF, including what is still unchecked. Every report is marked preliminary until Ship Utah Consulting reviews it.</p>
+<div class="two" style="align-items:end"><div class="fld"><label for="cl">Prepared for</label><input id="cl" autocomplete="off" placeholder="Client name"></div><div class="fld"><label for="pn">Prepared by</label><input id="pn" autocomplete="name" placeholder="Your name and phone or email"></div><div class="fld" style="grid-column:1/-1"><label for="nt">Notes for the client</label><input id="nt" autocomplete="off" placeholder="One or two sentences"></div></div>
+<div class="acts"><button id="pdf">Download PDF</button><button id="copy" class="alt">Copy as text</button></div><div id="rst" role="status" style="margin-top:10px;font-weight:500"></div></div></section>
+</div>
+
+<section id="short" hidden><div class="wrap"><h2>Your shortlist</h2><p class="soft lead" style="margin-bottom:14px">Saved in this browser only.</p><div class="scroll"><table><thead><tr><th>Location</th><th>Overall</th><th>Area</th><th>Rivals</th><th>Site</th><th></th></tr></thead><tbody id="sl"></tbody></table></div></div></section>
+
+<style>.w{display:grid;grid-template-columns:minmax(0,1fr) 130px 40px;gap:12px;align-items:center;padding:4px 0;max-width:560px}.w input{padding:0;border:0;min-height:44px;accent-color:var(--bar)}footer{border-top:1px solid var(--line);padding:24px 0 40px}</style>
+<section><div class="wrap"><h2>How the verdict works</h2><p class="lead">There is no overall number until area, competition and site are all scored. A score under 40 in any of the three holds the verdict at “Look closer” or lower. The cut-offs and weights are judgment calls, informed by a small group of real stores. They are not a statistical forecast.</p>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:44px">Change the weights</summary><div id="weights"></div><button id="reset" class="alt" style="margin-top:10px">Reset weights</button></details></div></section>
+<footer><div class="wrap small soft"><p>Population, income and language: US Census Bureau American Community Survey, 2019–2023 estimates by ZIP Code Tabulation Area, compiled in the open health-access-map dataset. Businesses: Census ZIP Code Business Patterns, 2022, employers only. Five-mile totals add up ZIP areas whose center falls within five miles, so they are approximate. An address is scored on its ZIP. This is a screening tool, not financial advice or a promise of results.</p></div></footer>
+
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),N=n=>n==null?'No data':Math.round(n).toLocaleString('en-US'),M=n=>n==null?'No data':(n<0?'-$':'$')+N(Math.abs(n)),P=n=>n==null?'No data':n.toFixed(n<10?1:0)+'%';
+const ip=(x,p)=>{if(x<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(x<=p[i][0]){const[a,b]=p[i-1],[c,d]=p[i];return b+(d-b)*(x-a)/(c-a)}return p.at(-1)[1]};
+const AF=[{n:'People within 5 miles',w:40,v:z=>z.pop5,p:[[5e3,0],[25e3,50],[6e4,100]],t:N,d:'Full marks at 60,000. More people also attract more rivals.'},{n:'Median household income',w:40,v:z=>z.inc,p:[[35e3,0],[6e4,40],[8e4,70],[11e4,100]],t:M,d:'Supports packing services and convenience pricing.'},{n:'Businesses within 5 miles',w:20,v:z=>z.est5,p:[[100,0],[600,50],[2e3,100]],t:N,d:'Employers of any size. Likely mailbox, shipping and print customers.'}];
+const CF=[{n:'Miles to the closest rival',w:60,v:(z,x)=>x.near??null,p:[[.1,0],[.5,20],[1,45],[2,75],[3,100]],t:v=>v+' mi',d:'A rival in the same center or down the street scores near zero.'},{n:'People per store, including yours',w:40,v:(z,x)=>x.comp==null?null:z.pop5/(x.comp+1),p:[[8e3,0],[2e4,50],[4e4,100]],t:N,d:'Five-mile population shared by every store.'}];
+const Q=[['park','Easy parking right at the door'],['see','Store front visible from the main road'],['anchor','Busy anchor nearby, such as a grocery store'],['sign','Good signage allowed, in writing'],['turn','Easy to turn in and out from both directions'],['truck','Carrier trucks can stop and load daily'],['excl','No other tenant holds shipping, mailbox or print rights'],['zone','Zoning allows it, and the post office will register the address (CMRA)']];
+const OQ=[['visit','Has already introduced the store to at least 10 nearby businesses'],['sell','Sets aside hours every week to go out and win local business accounts'],['comm','Active in a chamber, networking group or community events'],['day','Will work in the store most days for the first year'],['help','Has hands-on help from someone who has run a store'],['ship','Trained on packing, carriers and mailbox rules'],['cash','Has cash to cover costs until the store breaks even'],['mkt','Has a marketing plan for the first 90 days']],OUT=['visit','sell','comm'];
+const oper=x=>{const o=x.o||{},v=OQ.map(q=>o[q[0]]).filter(n=>n!=null),no=OQ.filter(q=>o[q[0]]===0||o[q[0]]===1).map(q=>q[1]),s=v.length===OQ.length?v.reduce((a,b)=>a+b,0)/(2*OQ.length):null,wait=OUT.every(k=>o[k]!=null)&&OUT.reduce((a,k)=>a+o[k],0)<3;return{n:v.length,no,wait,t:wait?'Not ready yet':s==null?'Not finished':s>=.8&&!v.includes(0)?'Ready':s>=.5?'Some gaps':'Not ready yet'}};
+const MF=[['rent','Rent and fees a month',3500],['pay','Payroll a month',6000],['oth','Other costs a month',1800],['price','Average mailbox price a month',25],['box','Mailboxes rented',100],['gp','Profit per counter sale',9]];
+const DW={area:25,comp:40,site:35},GN={area:'Area demand',comp:'Competition',site:'Site'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let Z=new Map(),cur=null,label='',sites={},W={...DW,...store.get('mc-w2',{})},L=store.get('mc-list',[]),dirty=false;
+const blank=()=>({comp:null,near:null,aadt:null,fb:null,q:{},m:{},o:{}}),site=()=>{const x=sites[label]??=blank();x.q??={};x.m??={};x.o??={};return x};
+const grp=(F,z,x,need)=>{let a=0,b=0,c=0;const r=F.map(f=>{const v=f.v(z,x),s=v==null?null:ip(v,f.p);if(s!=null){a+=s*f.w;b+=f.w;c++}return{f,v,s}});return{r,c,score:c>=need?Math.round(a/b):null}};
+const siteScore=x=>{const v=Object.values(x.q||{}).filter(n=>n!=null);if(x.aadt!=null)v.push(ip(x.aadt,[[5e3,0],[15e3,50],[3e4,100]])/50);return{n:v.length,score:v.length>=6?Math.round(v.reduce((a,b)=>a+b,0)/v.length*50):null}};
+function calc(z,x={}){const area=grp(AF,z,x,2),comp=grp(CF,z,x,2),st=siteScore(x),g={area:area.score,comp:comp.score,site:st.score},k=Object.keys(DW),done=k.every(i=>g[i]!=null),t=k.reduce((a,i)=>a+W[i],0);
+const all=done&&t?Math.round(k.reduce((a,i)=>a+g[i]*W[i],0)/t):null,low=k.filter(i=>g[i]!=null&&g[i]<40);let v,why;const miss=k.filter(i=>g[i]==null).map(i=>GN[i].toLowerCase()),names=low.map(i=>GN[i].toLowerCase()).join(' and ');
+if(all!=null){v=all>=70&&!low.length?'Worth pursuing':all>=45?'Look closer':'Pass on this one';why=`${all} out of 100 overall.`+(low.length?` Held back by ${names}.`:'')}
+else if(g.area==null){v='Not enough area data';why='The census has too little data for this ZIP. Judge it on the site and rivals.'}
+else if(low.length){v='Warning sign';why=`Weak ${names}. Still to check: ${miss.join(' and ')}.`}
+else{v=g.area>=60?'Area passes. Not a yes yet.':'Borderline area';why=`Still to check: ${miss.join(' and ')}. Most of the decision rests there.`}
+if(z.pop<1000)why+=' Fewer than 1,000 people live in this ZIP, so its figures are shaky.';if(z.inst)why+=' Much of this ZIP is a campus, prison or similar, so the figures may mislead.';return{area,comp,st,g,all,v,why}}
+function money(x){const m={};for(const[k,,d]of MF)m[k]=x.m?.[k]??d;const cost=m.rent+m.pay+m.oth,inc=m.price*m.box,gap=Math.max(0,cost-inc);return{m,cost,inc,gap,own:MF.every(f=>x.m?.[f[0]]!=null),day:m.gp>0?Math.ceil(gap/m.gp/26):null,only:m.price>0?Math.ceil(cost/m.price):null}}
+const intl=(z,x)=>x.fb!=null?{s:Math.round(ip(x.fb,[[3,0],[10,50],[25,100]])),n:'Foreign-born residents',v:P(x.fb),r:''}:z.eng!=null?{s:Math.round(ip(z.eng,[[1,0],[4,50],[10,100]])),n:'Limited-English homes',v:P(z.eng),r:'A rough stand-in until you add the foreign-born figure. '}:null;
+const lvl=s=>s>=65?'High':s>=35?'Moderate':'Low';
+const miles=(a,b)=>{const r=Math.PI/180,h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 7917.6*Math.asin(Math.sqrt(h))};
+const bar=({f,v,s},e)=>`<div class="f"><div><span>${f.n}</span><b>${v==null?e:f.t(v)}</b></div><div class="track ${s==null?'none':''}">${s==null?'':`<i style="width:${Math.max(2,s)}%"></i>`}</div><small class="soft">${s==null?'':Math.round(s)+'/100. '}${f.d}</small></div>`;
+function score(){if(!cur)return;const x=site(),c=calc(cur,x);$('verdict').textContent=c.v;$('why').textContent=c.why+(oper(x).wait?' Separately, the operator is not ready yet: too little outreach planned.':'');
+$('steps').innerHTML=[['area','area'],['comp','rivals'],['site','site']].map(([k,h])=>`<a href="#${h}"><b class="${c.g[k]==null?'no':''}">${c.g[k]??(k==='site'&&c.st.n?c.st.n+' of 6 answers':'Not checked')}</b><strong>${GN[k]}</strong></a>`).join('');
+$('fa').innerHTML=c.area.r.map(r=>bar(r,'No data')).join('');$('fc').innerHTML=c.comp.r.map(r=>bar(r,'Not checked')).join('');
+const m=money(x);$('mnote').textContent=m.own?'Based on your numbers.':'Example numbers are filled in. Replace all six with your own before relying on this.';
+$('mo').innerHTML=`<div class="big">${m.day==null?'–':N(m.day)}</div><p style="font-weight:600;margin:8px 0 16px">counter sales a day to break even, open 26 days a month</p><div class="f"><div><span>Costs to cover each month</span><b>${M(m.cost)}</b></div></div><div class="f"><div><span>Mailbox income</span><b>${M(m.inc)}</b></div></div><div class="f"><div><span>Left for the counter to earn</span><b>${M(m.gap)}</b></div></div><div class="f"><div><span>Mailboxes to cover everything alone</span><b>${m.only==null?'–':N(m.only)}</b></div></div><p class="small soft" style="margin-top:10px">Leaves out your own pay, loan payments, start-up costs and taxes unless you add them to other costs.</p>`;
+const op=oper(x);$('oo').innerHTML=`<div class="big" style="font-size:clamp(34px,5vw,50px)">${op.t}</div><p style="margin-top:10px">${op.wait?'Too little outreach, whatever the other answers. Start visiting local businesses before signing. Also work on:':op.n<OQ.length?`${op.n} of ${OQ.length} answered.`:op.no.length?'Work on these before signing:':'Nothing flagged.'}</p>${op.no.length?`<ul style="padding-left:20px;margin:8px 0 0">${op.no.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
+const i=intl(cur,x);$('fi').innerHTML=i?`<div class="big">${lvl(i.s)}</div><p style="margin-top:8px"><strong>${i.n}: ${i.v}</strong></p><p class="small soft">${i.r}Many customers sending documents and parcels abroad have family or business there.</p>`:'<p>No data for this ZIP yet.</p>'}
+const asks=(id,list,o)=>{$(id).innerHTML=list.map(([k,t])=>`<div class="q"><span id="q-${k}">${t}</span><div class="seg" role="group" aria-labelledby="q-${k}">${[['Yes',2],['Partly',1],['No',0]].map(([a,b])=>`<button type="button" data-q="${k}" data-v="${b}" aria-pressed="${o[k]===b}">${a}</button>`).join('')}</div></div>`).join('')};
+function show(z,l){cur=z;label=l||z.zip;$('picks').innerHTML='';$('res').hidden=$('app').hidden=false;const x=site();
+$('place').textContent=label===z.zip?`${z.zip} ${z.city}, ${z.st}`:label;
+$('facts').innerHTML=[['People in this ZIP',N(z.pop)],['Businesses in this ZIP',N(z.est)],['Jobs within 5 miles',N(z.emp5)],['Median age',z.age??'No data'],['Homes in multi-unit buildings',P(z.apt)],['Aged 65 and over',P(z.o65)],['Unemployment',P(z.unemp)],['County',z.county]].map(([a,b])=>`<div><span class="small soft">${a}</span><b>${E(b)}</b></div>`).join('');
+for(const[i,k]of[['comp','comp'],['near1','near'],['aadt','aadt'],['fb','fb']])$(i).value=x[k]??'';
+asks('qs',Q,x.q);asks('os',OQ,x.o);
+$('mf').innerHTML=MF.map(([k,t,d])=>`<div class="fld"><label for="m-${k}" class="small">${t}</label><input id="m-${k}" data-m="${k}" inputmode="decimal" autocomplete="off" value="${x.m[k]??d}"></div>`).join('');
+const loc=label===z.zip?`${z.city}, ${z.st} ${z.zip}`:label;$('map1').href='https://www.google.com/maps/search/'+encodeURIComponent('pack and ship mailbox store near '+loc);$('map2').href='https://www.google.com/search?q='+encodeURIComponent(z.st+' DOT traffic count map AADT '+loc);$('map3').href='https://censusreporter.org/profiles/86000US'+z.zip;
+$('rst').textContent='';score();
+const nb=[];for(const y of Z.values()){if(y===z||Math.abs(y.lat-z.lat)>.25||y.pop<1000)continue;const m=miles(z,y);if(m<=15){const s=calc(y).g.area;if(s>=60)nb.push([y,m,s])}}
+nb.sort((a,b)=>a[1]-b[1]);$('nb').innerHTML=nb.slice(0,10).map(([y,m,s])=>`<tr><td><button class="alt" style="padding:4px 10px" data-z="${y.zip}">${y.zip}</button> <span class="small">${E(y.city)}</span></td><td><b>${s}</b></td><td>${m.toFixed(1)}</td><td>${M(y.inc)}</td><td>${N(y.est5)}</td></tr>`).join('')||'<tr><td colspan="5">None found.</td></tr>'}
+function pick(list,m){$('msg').textContent=m;$('picks').innerHTML=list.map(z=>`<button type="button" class="alt" data-z="${z.zip}">${z.zip} ${E(z.city)}, ${z.st}</button>`).join('')}
+function find(q){q=q.trim();if(!q||!Z.size)return;const m=q.match(/(\d{5})(?:-\d{4})?\s*,?\s*(?:USA|US|United States)?\.?$/i);
+if(m){const z=Z.get(m[1]);if(z){$('msg').textContent='';show(z,q===m[1]?'':q);return}
+const near=[...Z.values()].filter(y=>y.zip.slice(0,3)===m[1].slice(0,3)&&y.pop>999).sort((a,b)=>Math.abs(a.zip-m[1])-Math.abs(b.zip-m[1])).slice(0,6);
+return pick(near,near.length?`${m[1]} has no census area. It may be a PO box or single-building ZIP. Try one of these:`:`${m[1]} was not found. Check the number.`)}
+const [c,s]=q.toLowerCase().split(',').map(x=>x.trim());if(/^\d/.test(q))return pick([],'Add the ZIP code to the end of the address.');
+const hit=[...Z.values()].filter(y=>y.pop>999&&y.city.toLowerCase()===c&&(!s||y.st.toLowerCase()===s.slice(0,2))).map(y=>[y,calc(y).g.area??0]).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+pick(hit,hit.length?'Pick a ZIP. The highest area scores are first:':'No match. Try a ZIP code, or a city with its two-letter state, such as Draper, UT.')}
+const num=e=>{const v=parseFloat(e.value.replace(/[^\d.]/g,''));return isNaN(v)?null:v};
+for(const[i,k]of[['comp','comp'],['near1','near'],['aadt','aadt'],['fb','fb']])$(i).oninput=e=>{site()[k]=num(e.target);score()};
+$('mf').oninput=e=>{const v=num(e.target);site().m[e.target.dataset.m]=v;score()};
+for(const[id,g]of[['qs','q'],['os','o']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=site()[g],k=b.dataset.q,v=+b.dataset.v;o[k]=o[k]===v?null:v;for(const y of b.parentNode.children)y.setAttribute('aria-pressed',o[k]===+y.dataset.v);score()};
+function list(){$('short').hidden=!L.length;$('sl').innerHTML=L.map((l,i)=>{const z=Z.get(l.zip);if(!z)return'';const c=calc(z,l.x);return[c.all??-1,`<tr><td><button class="alt" style="padding:4px 10px;text-align:left" data-l="${i}">${E(l.label)}</button></td><td><b>${c.all??'Unfinished'}</b></td><td>${c.g.area??'–'}</td><td>${c.g.comp??'–'}</td><td>${c.g.site??'–'}</td><td><button class="alt" style="padding:4px 10px" data-x="${i}" aria-label="Remove ${E(l.label)}">Remove</button></td></tr>`]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')}
+const flash=(b,t,o)=>{b.textContent=t;setTimeout(()=>b.textContent=o,1600)};
+$('save').onclick=()=>{L=L.filter(l=>l.label!==label);L.push({label,zip:cur.zip,x:JSON.parse(JSON.stringify(site()))});store.set('mc-list',L);list();flash($('save'),'Saved below','Add to shortlist')};
+function rep(){const x=site(),c=calc(cur,x),m=money(x);if(oper(x).wait)c.why+=' Separately, the operator is not ready yet: too little outreach planned.';const i=intl(cur,x),r=[];const fac=(g,e)=>g.r.map(({f,v})=>`${f.n}: ${v==null?e:f.t(v)}`);
+r.push(['1. Area demand: '+(c.g.area??'no data')+(c.g.area!=null?'/100':''),fac(c.area,'No data')]);
+r.push(['2. Competition: '+(c.g.comp!=null?c.g.comp+'/100':'not fully checked'),[...fac(c.comp,'Not checked')]]);
+r.push(['3. Site: '+(c.g.site!=null?c.g.site+'/100':'not fully checked'),[...Q.map(([k,t])=>`${t}: ${({2:'Yes',1:'Partly',0:'No'})[x.q[k]]??'Not checked'}`),`Vehicles a day: ${x.aadt==null?'Not checked':N(x.aadt)}`]]);
+r.push(['4. Rent and break-even',m.own?[`Monthly costs: ${M(m.cost)}`,`Income from ${N(m.m.box)} mailboxes at ${M(m.m.price)}: ${M(m.inc)}`,`Counter sales a day to break even: ${m.day==null?'Not available':N(m.day)}`]:['Not completed. Enter all six figures to include it.']]);
+const op=oper(x);r.push(['5. Operator readiness: '+op.t+(op.wait?' (too little outreach)':''),OQ.map(([k,t])=>`${t}: ${({2:'Yes',1:'Partly',0:'No'})[x.o[k]]??'Not checked'}`)]);
+if(i)r.push(['International shipping demand: '+lvl(i.s),[`${i.n}: ${i.v}`]]);return{c,r}}
+const PRE='Preliminary. Not yet reviewed by Ship Utah Consulting.';
+const FOOT='Sources: US Census ACS 2019-2023 and ZIP Code Business Patterns 2022; competitor and site details as entered or found on the web. A screening tool, not financial advice or a promise of results.';
+$('copy').onclick=async()=>{const{c,r}=rep(),t=[`Mailbox Money Machine location report`,$('place').textContent,$('cl').value&&'Prepared for: '+$('cl').value,'',c.v,c.why,$('pn').value&&'Prepared by: '+$('pn').value,$('nt').value&&'Notes: '+$('nt').value,PRE,...r.flatMap(([h,l])=>['',h,...l.map(y=>'- '+y)]),'',FOOT].filter(y=>y!=null&&y!==false).join('\n');try{await navigator.clipboard.writeText(t);flash($('copy'),'Copied','Copy as text')}catch{flash($('copy'),'Copy was blocked','Copy as text')}};
+const lib=()=>window.jspdf?Promise.resolve():new Promise((a,b)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=a;s.onerror=b;document.head.append(s)});
+function makePdf(){const{c,r}=rep(),d=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),A=s=>String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\xff]/g,'');let y=0;
+const band=()=>{d.setFillColor(56,182,255);d.rect(0,0,612,64,'F');d.setFillColor(147,211,238);d.ellipse(170,74,240,20,'F');d.setFillColor(194,232,247);d.ellipse(480,78,250,22,'F');d.setFillColor(255,255,255);d.rect(0,80,612,30,'F');d.setTextColor(6,40,61);d.setFont('helvetica','bold');d.setFontSize(13);d.text('Mailbox Money Machine',48,34);d.setFont('helvetica','normal');d.setFontSize(10);d.text('Location report, '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),564,34,{align:'right'});y=114};
+const put=(t,z,b,g=4)=>{d.setFont('helvetica',b||'normal');d.setFontSize(z);for(const l of d.splitTextToSize(A(t),516)){if(y>715){d.addPage();band();d.setFont('helvetica',b||'normal');d.setFontSize(z)}d.text(l,48,y);y+=z*1.32}y+=g};
+band();put($('place').textContent,19,'bolditalic');if($('cl').value)put('Prepared for '+$('cl').value,11,'normal',0);if($('pn').value)put('Prepared by '+$('pn').value,11,'normal',0);put(PRE,11,'bold');y+=4;put(c.v,17,'bold',2);put(c.why,11,'normal',6);if($('nt').value)put('Notes: '+$('nt').value,11,'bold',6);
+for(const[h,l]of r){if(y>660){d.addPage();band()}y+=5;d.setDrawColor(56,182,255);d.setLineWidth(1.5);d.line(48,y-9,564,y-9);y+=7;put(h,13,'bold',2);for(const t of l)put(t,10.5,'normal',1)}
+const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.text(d.splitTextToSize(FOOT,470),48,752);d.text(`${i} of ${n}`,564,752,{align:'right'})}return d}
+$('pdf').onclick=async()=>{const m=$('rst');m.textContent='Building the report…';try{await lib();makePdf().save('Location report '+label.replace(/[^\w -]/g,'').slice(0,60)+'.pdf');m.textContent='Report saved to your downloads.'}catch{m.textContent='The PDF could not be made. Check your connection, or use Copy as text.'}};
+$('pn').value=store.get('mc-pn','');$('pn').oninput=e=>store.set('mc-pn',e.target.value);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){$('q').value=b.dataset.z;$('msg').textContent='';show(Z.get(b.dataset.z));$('result').scrollIntoView()}
+if(b.dataset.l){const l=L[b.dataset.l];sites[l.label]={...blank(),...JSON.parse(JSON.stringify(l.x))};$('q').value=l.label;show(Z.get(l.zip),l.label);$('result').scrollIntoView()}
+if(b.dataset.x){L.splice(+b.dataset.x,1);store.set('mc-list',L);list()}});
+$('steps').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView()}};
+$('find').onsubmit=e=>{e.preventDefault();find($('q').value)};
+function sliders(){$('weights').innerHTML=Object.keys(DW).map(k=>`<div class="w"><label for="w-${k}">${GN[k]}</label><input type="range" id="w-${k}" min="0" max="60" value="${W[k]}"><span>${W[k]}</span></div>`).join('')}
+$('weights').oninput=e=>{W[e.target.id.slice(2)]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;store.set('mc-w2',W);score();list()};
+$('reset').onclick=()=>{W={...DW};store.set('mc-w2',W);sliders();score();list()};
+sliders();
+async function start(d){d=d||{};try{const r=await fetch('zips.csv');if(!r.ok)throw 0;const rows=(await r.text()).trim().split(/\r?\n/),h=rows.shift().split(','),txt=new Set(['zip','city','st','county']);
+for(const l of rows){const c=l.split(','),o={};h.forEach((k,i)=>o[k]=txt.has(k)?c[i]:c[i]===''?null:+c[i]);Z.set(o.zip,o)}}
+catch{$('msg').textContent='The census data did not load. Refresh the page to try again.';return}
+sites=d.sites||{};list();
+if(d.zip&&Z.has(d.zip)){$('q').value=d.q||'';show(Z.get(d.zip),d.label);$('msg').textContent=''}
+else if($('q').value)find($('q').value);else{$('msg').textContent='Showing an example: 84121. Enter your own location above.';show(Z.get('84121'))}}
+start();
+}</script></body></html>
