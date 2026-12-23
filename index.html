@@ -87,9 +87,8 @@ label{font-weight:600}.fld label{display:block;margin-bottom:6px}.lead{margin-to
 
 <section id="short" hidden><div class="wrap"><h2>Your shortlist</h2><p class="soft lead" style="margin-bottom:14px">Saved in this browser only.</p><div class="scroll"><table><thead><tr><th>Location</th><th>Overall</th><th>Area</th><th>Rivals</th><th>Site</th><th></th></tr></thead><tbody id="sl"></tbody></table></div></div></section>
 
-<style>.w{display:grid;grid-template-columns:minmax(0,1fr) 130px 40px;gap:12px;align-items:center;padding:4px 0;max-width:560px}.w input{padding:0;border:0;min-height:44px;accent-color:var(--bar)}footer{border-top:1px solid var(--line);padding:24px 0 40px}</style>
-<section><div class="wrap"><h2>How the verdict works</h2><p class="lead">There is no overall number until area, competition and site are all scored. A score under 40 in any of the three holds the verdict at “Look closer” or lower. The cut-offs and weights are judgment calls, informed by a small group of real stores. They are not a statistical forecast.</p>
-<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:44px">Change the weights</summary><div id="weights"></div><button id="reset" class="alt" style="margin-top:10px">Reset weights</button></details></div></section>
+<style>footer{border-top:1px solid var(--line);padding:24px 0 40px}</style>
+<section><div class="wrap"><h2>How the verdict works</h2><p class="lead">There is no overall number until area, competition and site are all scored. A score under 40 in any of the three holds the verdict at “Look closer” or lower. The cut-offs and weights are judgment calls, informed by a small group of real stores. They are not a statistical forecast. Competition counts for 40%, site 35% and area demand 25%.</p></div></section>
 <footer><div class="wrap small soft"><p>Population, income and language: US Census Bureau American Community Survey, 2019–2023 estimates by ZIP Code Tabulation Area, compiled in the open health-access-map dataset. Businesses: Census ZIP Code Business Patterns, 2022, employers only. Five-mile totals add up ZIP areas whose center falls within five miles, so they are approximate. An address is scored on its ZIP. This is a screening tool, not financial advice or a promise of results.</p></div></footer>
 
 <script>{
@@ -103,7 +102,7 @@ const oper=x=>{const o=x.o||{},v=OQ.map(q=>o[q[0]]).filter(n=>n!=null),no=OQ.fil
 const MF=[['rent','Rent and fees a month',3500],['pay','Payroll a month',6000],['oth','Other costs a month',1800],['price','Average mailbox price a month',25],['box','Mailboxes rented',100],['gp','Profit per counter sale',9]];
 const DW={area:25,comp:40,site:35},GN={area:'Area demand',comp:'Competition',site:'Site'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let Z=new Map(),cur=null,label='',sites={},W={...DW,...store.get('mc-w2',{})},L=store.get('mc-list',[]),dirty=false;
+let Z=new Map(),cur=null,label='',sites={},W=DW,L=store.get('mc-list',[]),dirty=false;
 const blank=()=>({comp:null,near:null,aadt:null,fb:null,q:{},m:{},o:{}}),site=()=>{const x=sites[label]??=blank();x.q??={};x.m??={};x.o??={};return x};
 const grp=(F,z,x,need)=>{let a=0,b=0,c=0;const r=F.map(f=>{const v=f.v(z,x),s=v==null?null:ip(v,f.p);if(s!=null){a+=s*f.w;b+=f.w;c++}return{f,v,s}});return{r,c,score:c>=need?Math.round(a/b):null}};
 const siteScore=x=>{const v=Object.values(x.q||{}).filter(n=>n!=null);if(x.aadt!=null)v.push(ip(x.aadt,[[5e3,0],[15e3,50],[3e4,100]])/50);return{n:v.length,score:v.length>=6?Math.round(v.reduce((a,b)=>a+b,0)/v.length*50):null}};
@@ -176,10 +175,6 @@ if(b.dataset.l){const l=L[b.dataset.l];sites[l.label]={...blank(),...JSON.parse(
 if(b.dataset.x){L.splice(+b.dataset.x,1);store.set('mc-list',L);list()}});
 $('steps').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView()}};
 $('find').onsubmit=e=>{e.preventDefault();find($('q').value)};
-function sliders(){$('weights').innerHTML=Object.keys(DW).map(k=>`<div class="w"><label for="w-${k}">${GN[k]}</label><input type="range" id="w-${k}" min="0" max="60" value="${W[k]}"><span>${W[k]}</span></div>`).join('')}
-$('weights').oninput=e=>{W[e.target.id.slice(2)]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;store.set('mc-w2',W);score();list()};
-$('reset').onclick=()=>{W={...DW};store.set('mc-w2',W);sliders();score();list()};
-sliders();
 async function start(d){d=d||{};try{const r=await fetch('zips.csv');if(!r.ok)throw 0;const rows=(await r.text()).trim().split(/\r?\n/),h=rows.shift().split(','),txt=new Set(['zip','city','st','county']);
 for(const l of rows){const c=l.split(','),o={};h.forEach((k,i)=>o[k]=txt.has(k)?c[i]:c[i]===''?null:+c[i]);Z.set(o.zip,o)}}
 catch{$('msg').textContent='The census data did not load. Refresh the page to try again.';return}
